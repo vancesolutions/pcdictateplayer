@@ -1,0 +1,91 @@
+{
+  "name": "pc-dictate",
+  "productName": "PC Dictate",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Windows desktop and browser audio recorder with MP3 export and FTP upload",
+  "author": "Vance Solutions",
+  "homepage": "https://vance.solutions",
+  "type": "module",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "concurrently -k \"vite\" \"npm:electron:dev\"",
+    "web": "vite",
+    "web:build": "vite build",
+    "web:preview": "vite preview",
+    "electron:dev": "wait-on tcp:5173 && npm run electron:compile && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .",
+    "electron:compile": "tsc -p electron.tsconfig.json && node -e \"const fs=require('node:fs'); fs.mkdirSync('dist-electron/audio',{recursive:true}); fs.copyFileSync('electron/audio/load-lamejs.cjs','dist-electron/audio/load-lamejs.cjs'); fs.copyFileSync('electron/preload.cjs','dist-electron/preload.cjs');\"",
+    "start": "npm run build && electron .",
+    "build": "vite build && npm run electron:compile",
+    "preview": "vite preview",
+    "dist": "npm run build && electron-builder --win",
+    "dist:dir": "npm run build && electron-builder --win --dir",
+    "dist:web": "vite build --outDir release/web --emptyOutDir",
+    "dist:all": "npm run dist && npm run dist:web && node scripts/package-release.mjs"
+  },
+  "dependencies": {
+    "basic-ftp": "^5.0.5",
+    "lamejs": "^1.2.1",
+    "lucide-react": "0.487.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.1.12",
+    "@types/node": "^22.10.5",
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "@vitejs/plugin-react": "4.7.0",
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8",
+    "tailwindcss": "4.1.12",
+    "tw-animate-css": "1.3.8",
+    "typescript": "5.7.3",
+    "vite": "6.3.5",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "com.pcdictate.app",
+    "productName": "PC Dictate",
+    "copyright": "Copyright © 2026 Vance Solutions",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json",
+      "!**/*.map"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "zip",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "PC-Dictate-${version}-${arch}.${ext}",
+      "publisherName": "Vance Solutions",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "allowElevation": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PC Dictate",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
+    }
+  }
+}
